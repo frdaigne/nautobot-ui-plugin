@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nautobot_ui_plugin"
+version = "2.0.0"
+description = "A topology visualization plugin for Nautobot 3.x powered by the NeXt UI Toolkit."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "GWDG", email = "netzadmin@gwdg.de" }]
+keywords = ["nautobot", "nautobot-plugin", "nautobot-app", "plugin", "topology"]
+dependencies = ["nautobot>=3.0.0,<4.0.0"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: MIT License",
+]
+
+[project.urls]
+Homepage = "https://github.com/francis-daigneault/nautobot-ui-plugin"
+Repository = "https://github.com/francis-daigneault/nautobot-ui-plugin"
+
+[tool.setuptools.packages.find]
+include = ["nautobot_ui_plugin*"]

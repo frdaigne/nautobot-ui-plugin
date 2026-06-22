@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block header %}
+{{ block.super }}
+<script src="{% static 'nautobot_ui_plugin/next_sources/js/next.js' %}"></script>
+<link rel="stylesheet" href="{% static 'nautobot_ui_plugin/next_sources/css/next.css' %}">
+<script src="{% static 'nautobot_ui_plugin/button_utils.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<h2>Topology Viewer</h2>
+
+<div class="col-md-3 float-end noprint" style="z-index: 2;">
+    <div class="card mb-3">
+        <h5 class="card-header"><i class="mdi mdi-magnify"></i> Search</h5>
+        <div class="card-body">
+            <form action="." method="get" class="form">
+                {% for field in filter_form.visible_fields %}
+                    <div class="mb-2">
+                        {{ field.label_tag }}
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                <div class="text-end noprint">
+                    <button type="submit" class="btn btn-primary"><i class="mdi mdi-magnify"></i> Search</button>
+                    <a href="." class="btn btn-outline-secondary"><i class="mdi mdi-close-thick"></i> Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="card mb-3">
+        <h5 class="card-header"><i class="mdi mdi-application-import"></i> Load Saved View</h5>
+        <div class="card-body">
+            <form action="." method="get" class="form">
+                {% for field in load_saved_filter_form.visible_fields %}
+                    <div class="mb-2">
+                        {{ field.label_tag }}
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                <div class="text-end noprint">
+                    <button type="submit" class="btn btn-primary"><i class="mdi mdi-application-import"></i> Apply</button>
+                    <a href="." class="btn btn-outline-secondary"><i class="mdi mdi-close-thick"></i> Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div>
+    <div class="btn-group">
+        <button class="btn btn-primary" onclick='horizontal()'>Horizontal Layout</button>
+        <button class="btn btn-primary" onclick="vertical()">Vertical Layout</button>
+    </div>
+    <input class="btn btn-primary" type="button" id="showHideUndonnectedButton" value="" onclick="return showHideUndonnectedButtonOnClick(this);" />
+    <input class="btn btn-primary" type="button" id="showHidePassiveDevicesButton" value="" onclick="return showHidePassiveDevicesButtonOnClick(this);" />
+    <div class="btn-group">
+        <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButtonLayers" data-bs-toggle="dropdown" aria-expanded="false">
+            Select Layers
+        </button>
+        <div class="dropdown-menu p-2" aria-labelledby="dropdownMenuButtonLayers">
+            <h6 class="dropdown-header">Device Roles</h6>
+            <div class="dropdown-divider"></div>
+            {% for role_id, role_name, is_visible in roles %}
+                <div class="form-check ms-1 my-1">
+                    <label class="form-check-label">
+                        <input class="form-check-input" onchange="layerSelectorOnChange(this)" type="checkbox" value="{{ role_id }}" {{ is_visible|yesno:"checked," }}> {{ role_name }}
+                    </label>
+                </div>
+            {% endfor %}
+            {% if device_tags %}
+                <div class="dropdown-divider"></div>
+                <h6 class="dropdown-header">Device Tags</h6>
+                {% for tag, is_visible in device_tags %}
+                    <div class="form-check ms-1 my-1">
+                        <label class="form-check-label">
+                            <input class="form-check-input" onchange="layerSelectorByTagOnChange(this)" type="checkbox" value="{{ tag }}" {{ is_visible|yesno:"checked," }}> {{ tag }}
+                        </label>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <div class="btn-group">
+        <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButtonSave" data-bs-toggle="dropdown" aria-expanded="false">
+            Save Current View
+        </button>
+        <div class="dropdown-menu p-2" aria-labelledby="dropdownMenuButtonSave">
+            <h6 class="dropdown-header">Saved View Name:</h6>
+            <div class="mb-2 mx-1">
+                <input type="text" class="form-control" id="topoSaveName" name="topoSaveName">
+            </div>
+            <div class="mx-1 d-flex align-items-center justify-content-between">
+                <label for="saveTopologyView" id="saveResult"></label>
+                <input class="btn btn-primary" type="button" id="saveTopologyView" value="Submit" onclick="return saveView(topoSaveURI, nautobot_csrf_token);" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row noprint" style="z-index: 1;">
+    <div class="col-lg-3" style="z-index: 1;">
+        <div class="float-start noprint">
+            <div id="nx-ui-topology" class="container"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascript %}
+{{ block.super }}
+<script type="text/javascript">
+    var displayUnconnected = {{ display_unconnected|yesno:"true,false" }};
+    var displayPassiveDevices = {{ display_passive_devices|yesno:"true,false" }};
+    var displayLogicalMultiCableLinks = {{ display_logical_multicable_links|yesno:"true,false" }};
+    var undisplayedRoles = {{ undisplayed_roles|safe }};
+    var undisplayedDeviceTags = {{ undisplayed_device_tags|safe }};
+    var topologyData = {{ source_data|safe }};
+    var topologySavedData = {{ source_data|safe }};
+    var initialLayout = '{{ initial_layout|safe }}';
+    var requestGET = {{ requestGET|safe }};
+    var topoSaveURI = '{% url 'plugins-api:nautobot_ui_plugin-api:nautobotsavedtopology-list' %}';
+</script>
+<script src="{% static 'nautobot_ui_plugin/next_app.js' %}"></script>
+<script type="text/javascript">
+    showHideUndonnectedButtonInitial();
+    showHidePassiveDevicesButtonInitial();
+</script>
+{% endblock %}

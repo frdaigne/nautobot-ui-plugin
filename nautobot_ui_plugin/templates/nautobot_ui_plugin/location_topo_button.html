@@ -1,0 +1,19 @@
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#topology_modal" data-obj="{{ object.name }}" title="Show location topology">
+    <i class="mdi mdi-graph" aria-hidden="true"></i> Topology
+</button>
+
+<div class="modal fade" id="topology_modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5">
+                    <a href="{% url 'plugins:nautobot_ui_plugin:topology' %}?location_id={{ object.id }}">{{ object.name }} Topology</a>
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <iframe src="{% url 'plugins:nautobot_ui_plugin:location_topology' %}?location_id={{ object.id }}" style="height: 75vh; width: 100%; border: 0;"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
